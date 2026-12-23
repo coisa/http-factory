@@ -59,7 +59,10 @@ class BaseUriFactory implements UriFactoryInterface
             throw new \InvalidArgumentException('The source URI string appears to be malformed');
         }
 
-        $path = sprintf('%s/%s', $this->baseUri->getPath(), ltrim($uriParts['path'], '/'));
+        $path = $this->baseUri->getPath();
+        if ('' !== ($uriParts['path'] ?? '')) {
+            $path = rtrim($path, '/') . '/' . ltrim($uriParts['path'], '/');
+        }
 
         return $this->baseUri->withPath($path)
             ->withQuery($uriParts['query'] ?? '')
