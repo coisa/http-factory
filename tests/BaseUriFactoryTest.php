@@ -93,6 +93,22 @@ final class BaseUriFactoryTest extends TestCase
     /**
      * @covers ::createUri
      */
+    public function testMissingPathKeepsTheBaseAndRelativePathsUseOneSeparator(): void
+    {
+        foreach (['/catalogo', '/catalogo/'] as $path) {
+            $factory = new BaseUriFactory('https://example.org' . $path);
+
+            foreach (['?page=2', '#part', ''] as $suffix) {
+                parent::assertSame('https://example.org' . $path . $suffix, (string) $factory->createUri($suffix));
+            }
+            parent::assertSame('https://example.org/catalogo/items', (string) $factory->createUri('items'));
+            parent::assertSame('https://example.org/catalogo/items?a=1', (string) $factory->createUri('/items?a=1'));
+        }
+    }
+
+    /**
+     * @covers ::createUri
+     */
     public function testCreateUriWithMalformedUriWillThrowInvalidArgumentException(): void
     {
         parent::expectException(\InvalidArgumentException::class);
