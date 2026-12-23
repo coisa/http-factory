@@ -60,7 +60,7 @@ final class BaseUrlRequestFactory implements RequestFactoryInterface
     {
         return $this->requestFactory->createRequest(
             $method,
-            $this->uriFactory->createUri($uri)
+            $this->uriFactory->createUri((string) $uri)
         );
     }
 }

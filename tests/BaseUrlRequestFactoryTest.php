@@ -141,6 +141,23 @@ final class BaseUrlRequestFactoryTest extends TestCase
     /**
      * @covers ::createRequest
      */
+    public function testUriObjectsUseTheSameBaseAsStrings(): void
+    {
+        $factory = new BaseUrlRequestFactory('https://example.org/api');
+        $uris    = \Http\Discovery\Psr17FactoryDiscovery::findUriFactory();
+
+        foreach (['items?a=1#top', 'https://other.example/items?a=1#top'] as $input) {
+            $request = $factory->createRequest('POST', $uris->createUri($input));
+
+            parent::assertSame('POST', $request->getMethod());
+            parent::assertSame('https://example.org/api/items?a=1#top', (string) $request->getUri());
+            parent::assertSame((string) $factory->createRequest('POST', $input)->getUri(), (string) $request->getUri());
+        }
+    }
+
+    /**
+     * @covers ::createRequest
+     */
     public function testCreateRequestWillProxyArgumentsToRequestFactoryPrefixingUriWithBaseUrl(): void
     {
         $method   = uniqid('method');
