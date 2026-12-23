@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace CoiSA\Http\Message;
 
+use Http\Discovery\Psr17FactoryDiscovery;
 use PHPUnit\Framework\TestCase;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
@@ -144,14 +145,17 @@ final class BaseUrlRequestFactoryTest extends TestCase
     public function testUriObjectsUseTheSameBaseAsStrings(): void
     {
         $factory = new BaseUrlRequestFactory('https://example.org/api');
-        $uris    = \Http\Discovery\Psr17FactoryDiscovery::findUriFactory();
+        $uris    = Psr17FactoryDiscovery::findUriFactory();
 
         foreach (['items?a=1#top', 'https://other.example/items?a=1#top'] as $input) {
             $request = $factory->createRequest('POST', $uris->createUri($input));
 
             parent::assertSame('POST', $request->getMethod());
             parent::assertSame('https://example.org/api/items?a=1#top', (string) $request->getUri());
-            parent::assertSame((string) $factory->createRequest('POST', $input)->getUri(), (string) $request->getUri());
+            parent::assertSame(
+                (string) $factory->createRequest('POST', $input)->getUri(),
+                (string) $request->getUri()
+            );
         }
     }
 
